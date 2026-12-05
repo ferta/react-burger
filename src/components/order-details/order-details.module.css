@@ -1,0 +1,26 @@
+.order_details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.number {
+  text-shadow: 0 0 16px rgb(76 76 255 / 25%);
+}
+
+.check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100px;
+  height: 100px;
+  margin-top: 60px;
+  background-color: rgb(255 255 255 / 4%);
+  border-radius: 50%;
+}
+
+.check_icon {
+  width: 48px;
+  height: 48px;
+}

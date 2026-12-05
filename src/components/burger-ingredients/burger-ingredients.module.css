@@ -1,7 +1,9 @@
 .burger_ingredients {
   display: flex;
   flex-direction: column;
-  max-width: 600px;
+  box-sizing: border-box;
+  width: 600px;
+  min-height: 0;
   color: var(--text-primary-color);
   font-family: 'Jet Brains Mono', serif;
 }
@@ -11,5 +13,48 @@
   margin: 0;
   padding: 0;
   text-align: center;
+  list-style-type: none;
+}
+
+.menu_item {
+  display: flex;
+  flex-grow: 1;
+}
+
+.search {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: 24px;
+  overflow-y: auto;
+  transition: opacity 0.15s ease;
+}
+
+.list_pending {
+  opacity: 0.6;
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+}
+
+.section {
+  padding-bottom: 40px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin: 0;
+  padding: 0 16px;
   list-style-type: none;
 }
