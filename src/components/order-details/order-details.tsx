@@ -3,7 +3,7 @@ import { CheckMarkIcon } from '@krgaa/react-developer-burger-ui-components';
 import styles from './order-details.module.css';
 
 type TOrderDetailsProps = {
-  orderNumber: string;
+  orderNumber: number;
 };
 
 export const OrderDetails = ({ orderNumber }: TOrderDetailsProps): React.JSX.Element => (

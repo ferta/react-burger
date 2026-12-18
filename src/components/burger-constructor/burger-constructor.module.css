@@ -16,13 +16,13 @@
   min-height: 0;
 }
 
-.locked {
+.content .locked {
   flex-grow: 0;
 }
 
 .fillings {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 16px;
   min-height: 0;
@@ -30,13 +30,6 @@
   padding: 0;
   overflow-y: auto;
   list-style-type: none;
-}
-
-.filling {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
 }
 
 .footer {
@@ -57,4 +50,9 @@
 .total_icon {
   width: 36px;
   height: 36px;
+}
+
+.order_error {
+  margin: 0;
+  text-align: right;
 }

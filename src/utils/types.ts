@@ -18,7 +18,24 @@ export type TIngredientsResponse = {
   data: TIngredient[];
 };
 
-export type TConstructorIngredient = {
+export type TConstructorIngredient = TIngredient & {
   id: string;
+};
+
+export type TOrder = {
+  number: number;
+};
+
+export type TOrderResponse = {
+  name: string;
+  order: TOrder;
+  success: boolean;
+};
+
+export type TIngredientDragItem = {
   ingredient: TIngredient;
+};
+
+export type TConstructorDragItem = {
+  index: number;
 };
