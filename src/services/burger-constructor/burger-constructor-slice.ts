@@ -34,6 +34,10 @@ export const burgerConstructorSlice = createSlice({
         (ingredient) => ingredient.id !== action.payload
       );
     },
+    clearConstructor: (state) => {
+      state.bun = null;
+      state.ingredients = [];
+    },
     moveIngredient: (
       state,
       action: PayloadAction<{ fromIndex: number; toIndex: number }>
@@ -53,8 +57,13 @@ export const burgerConstructorSlice = createSlice({
   },
 });
 
-export const { addBun, addIngredient, removeIngredient, moveIngredient } =
-  burgerConstructorSlice.actions;
+export const {
+  addBun,
+  addIngredient,
+  removeIngredient,
+  moveIngredient,
+  clearConstructor,
+} = burgerConstructorSlice.actions;
 
 export const selectConstructorBun = (state: RootState): TIngredient | null =>
   state.burgerConstructor.bun;

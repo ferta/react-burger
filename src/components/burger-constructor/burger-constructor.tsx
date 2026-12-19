@@ -12,6 +12,7 @@ import { useCreateOrderMutation } from '@services/api.ts';
 import {
   addBun,
   addIngredient,
+  clearConstructor,
   selectConstructorBun,
   selectConstructorIngredients,
   selectConstructorTotalPrice,
@@ -54,6 +55,7 @@ export const BurgerConstructor = (): React.JSX.Element => {
       .unwrap()
       .then((order) => {
         dispatch(setOrder(order));
+        dispatch(clearConstructor());
       })
       .catch(() => {
         // Ошибка запроса уже сохранена в состоянии мутации и показывается ниже.
