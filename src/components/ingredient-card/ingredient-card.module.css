@@ -42,3 +42,7 @@
   min-height: 48px;
   margin: 0;
 }
+
+.card_dragging {
+  opacity: 0.5;
+}

@@ -1,0 +1,35 @@
+.stub {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 536px;
+  min-height: 80px;
+  margin-left: 32px;
+  padding: 16px 24px;
+  color: var(--text-inactive-color);
+  text-align: center;
+  background-color: var(--background-element);
+  border-radius: var(--common-border-radius-s);
+  transition:
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.bun_top {
+  border-radius: var(--top-constructor-item-border-radius);
+}
+
+.bun_bottom {
+  border-radius: var(--bottom-constructor-item-border-radius);
+}
+
+.filling {
+  min-height: 120px;
+}
+
+.stub_active {
+  color: var(--text-primary-color);
+  box-shadow: inset 0 0 0 2px var(--colors-interface-accent);
+}

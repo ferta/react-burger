@@ -2,36 +2,82 @@ import {
   Button,
   ConstructorElement,
   CurrencyIcon,
-  DragIcon,
 } from '@krgaa/react-developer-burger-ui-components';
+import { useDrop } from 'react-dnd';
+import { useDispatch, useSelector } from 'react-redux';
 
-import type { TConstructorIngredient, TIngredient } from '@utils/types.ts';
+import { ConstructorItem } from '@components/constructor-item/constructor-item';
+import { ConstructorStub } from '@components/constructor-stub/constructor-stub';
+import { useCreateOrderMutation } from '@services/api.ts';
+import {
+  addBun,
+  addIngredient,
+  clearConstructor,
+  selectConstructorBun,
+  selectConstructorIngredients,
+  selectConstructorTotalPrice,
+  selectOrderIngredientIds,
+} from '@services/burger-constructor/burger-constructor-slice.ts';
+import { setOrder } from '@services/order/order-slice.ts';
+import { DRAG_TYPES } from '@utils/consts.ts';
+import { getRequestErrorMessage } from '@utils/errors.ts';
+
+import type { TIngredientDragItem } from '@utils/types.ts';
 
 import styles from './burger-constructor.module.css';
 
-type TBurgerConstructorProps = {
-  bun: TIngredient | null;
-  fillings: TConstructorIngredient[];
-  isSaving: boolean;
-  onRemoveFilling: (id: string) => void;
-  onOrderClick: () => void;
-};
+export const BurgerConstructor = (): React.JSX.Element => {
+  const dispatch = useDispatch();
+  const bun = useSelector(selectConstructorBun);
+  const ingredients = useSelector(selectConstructorIngredients);
+  const totalPrice = useSelector(selectConstructorTotalPrice);
+  const ingredientIds = useSelector(selectOrderIngredientIds);
+  const [createOrder, { isLoading: isOrderLoading, error: orderError }] =
+    useCreateOrderMutation();
 
-export const BurgerConstructor = ({
-  bun,
-  fillings,
-  isSaving,
-  onRemoveFilling,
-  onOrderClick,
-}: TBurgerConstructorProps): React.JSX.Element => {
-  const totalPrice =
-    (bun ? bun.price * 2 : 0) +
-    fillings.reduce((sum, { ingredient }) => sum + ingredient.price, 0);
+  const [, dropRef] = useDrop<TIngredientDragItem>({
+    accept: DRAG_TYPES.ingredient,
+    drop: (item, monitor) => {
+      if (monitor.didDrop()) {
+        return;
+      }
+
+      if (item.ingredient.type === 'bun') {
+        dispatch(addBun(item.ingredient));
+      } else {
+        dispatch(addIngredient(item.ingredient));
+      }
+    },
+  });
+
+  const handleOrderClick = (): void => {
+    void createOrder({ ingredients: ingredientIds })
+      .unwrap()
+      .then((order) => {
+        dispatch(setOrder(order));
+        dispatch(clearConstructor());
+      })
+      .catch(() => {
+        // Ошибка запроса уже сохранена в состоянии мутации и показывается ниже.
+      });
+  };
+
+  const orderErrorMessage = orderError
+    ? getRequestErrorMessage(
+        orderError,
+        'Не удалось оформить заказ. Попробуйте ещё раз.'
+      )
+    : null;
 
   return (
     <section className={styles.burger_constructor}>
-      <div className={styles.content}>
-        {bun && (
+      <div
+        ref={(node) => {
+          dropRef(node);
+        }}
+        className={styles.content}
+      >
+        {bun ? (
           <ConstructorElement
             type="top"
             isLocked
@@ -40,23 +86,25 @@ export const BurgerConstructor = ({
             price={bun.price}
             extraClass={`${styles.locked} ml-8`}
           />
+        ) : (
+          <ConstructorStub type="bun" position="top" />
         )}
 
-        <ul className={`${styles.fillings} custom-scroll`}>
-          {fillings.map(({ id, ingredient }) => (
-            <li key={id} className={styles.filling}>
-              <DragIcon type="primary" />
-              <ConstructorElement
-                text={ingredient.name}
-                thumbnail={ingredient.image}
-                price={ingredient.price}
-                handleClose={() => onRemoveFilling(id)}
+        {ingredients.length > 0 ? (
+          <ul className={`${styles.fillings} custom-scroll`}>
+            {ingredients.map((ingredient, index) => (
+              <ConstructorItem
+                key={ingredient.id}
+                ingredient={ingredient}
+                index={index}
               />
-            </li>
-          ))}
-        </ul>
+            ))}
+          </ul>
+        ) : (
+          <ConstructorStub type="filling" />
+        )}
 
-        {bun && (
+        {bun ? (
           <ConstructorElement
             type="bottom"
             isLocked
@@ -65,8 +113,18 @@ export const BurgerConstructor = ({
             price={bun.price}
             extraClass={`${styles.locked} ml-8`}
           />
+        ) : (
+          <ConstructorStub type="bun" position="bottom" />
         )}
       </div>
+
+      {orderErrorMessage && (
+        <p
+          className={`${styles.order_error} text text_type_main-default text_color_error mt-4`}
+        >
+          {orderErrorMessage}
+        </p>
+      )}
 
       <div className={`${styles.footer} mt-10`}>
         <p className={`${styles.total} text text_type_digits-medium`}>
@@ -77,8 +135,8 @@ export const BurgerConstructor = ({
           htmlType="button"
           type="primary"
           size="large"
-          disabled={isSaving}
-          onClick={onOrderClick}
+          disabled={!bun || isOrderLoading}
+          onClick={handleOrderClick}
         >
           Оформить заказ
         </Button>

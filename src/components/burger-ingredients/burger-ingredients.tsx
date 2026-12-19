@@ -1,7 +1,11 @@
 import { Input, Tab } from '@krgaa/react-developer-burger-ui-components';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { IngredientCard } from '@components/ingredient-card/ingredient-card';
+import { useGetIngredientsQuery } from '@services/api.ts';
+import { selectConstructorCounts } from '@services/burger-constructor/burger-constructor-slice.ts';
+import { setSelectedIngredient } from '@services/ingredient-details/ingredient-details-slice.ts';
 
 import type { TIngredient } from '@utils/types.ts';
 
@@ -22,26 +26,17 @@ const INGREDIENT_SECTIONS: TIngredientSection[] = [
   { type: 'main', title: 'Начинки' },
 ];
 
-const getSectionId = (type: string): string => `ingredients-${type}`;
+export const BurgerIngredients = (): React.JSX.Element => {
+  const dispatch = useDispatch();
+  const { data: ingredients = [] } = useGetIngredientsQuery();
+  const counts = useSelector(selectConstructorCounts);
 
-type TBurgerIngredientsProps = {
-  ingredients: TIngredient[];
-  counts: Record<string, number>;
-  onIngredientClick: (ingredient: TIngredient) => void;
-};
-
-export const BurgerIngredients = ({
-  ingredients,
-  counts,
-  onIngredientClick,
-}: TBurgerIngredientsProps): React.JSX.Element => {
   const [activeTab, setActiveTab] = useState(INGREDIENT_SECTIONS[0].type);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const listRef = useRef<HTMLDivElement>(null);
+  const headingRefs = useRef<Record<string, HTMLHeadingElement | null>>({});
 
-  // useMemo: фильтруем и группируем список один раз на изменение данных или запроса,
-  // а не на каждый рендер (в том числе при открытии модалки и обновлении счётчиков).
   const sections = useMemo<TIngredientSectionWithItems[]>(() => {
     const normalizedQuery = deferredQuery.trim().toLowerCase();
 
@@ -60,11 +55,7 @@ export const BurgerIngredients = ({
 
   const handleTabClick = (type: string): void => {
     setActiveTab(type);
-
-    document.getElementById(getSectionId(type))?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+    headingRefs.current[type]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleListScroll = (): void => {
@@ -74,27 +65,30 @@ export const BurgerIngredients = ({
       return;
     }
 
-    const isScrolledToBottom =
-      list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
-
-    if (isScrolledToBottom) {
-      setActiveTab(INGREDIENT_SECTIONS[INGREDIENT_SECTIONS.length - 1].type);
-
-      return;
-    }
-
     const listTop = list.getBoundingClientRect().top;
-    let currentTab = INGREDIENT_SECTIONS[0].type;
+    let closestTab = activeTab;
+    let minDistance = Number.POSITIVE_INFINITY;
 
-    INGREDIENT_SECTIONS.forEach(({ type }) => {
-      const section = document.getElementById(getSectionId(type));
+    sections.forEach(({ type }) => {
+      const heading = headingRefs.current[type];
 
-      if (section && section.getBoundingClientRect().top - listTop <= 1) {
-        currentTab = type;
+      if (!heading) {
+        return;
+      }
+
+      const distance = Math.abs(heading.getBoundingClientRect().top - listTop);
+
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestTab = type;
       }
     });
 
-    setActiveTab(currentTab);
+    setActiveTab(closestTab);
+  };
+
+  const handleIngredientClick = (ingredient: TIngredient): void => {
+    dispatch(setSelectedIngredient(ingredient));
   };
 
   return (
@@ -136,15 +130,22 @@ export const BurgerIngredients = ({
         )}
 
         {sections.map(({ type, title, ingredients: sectionIngredients }) => (
-          <section key={type} id={getSectionId(type)} className={styles.section}>
-            <h2 className="text text_type_main-medium mb-6">{title}</h2>
+          <section key={type} className={styles.section}>
+            <h2
+              ref={(node) => {
+                headingRefs.current[type] = node;
+              }}
+              className="text text_type_main-medium mb-6"
+            >
+              {title}
+            </h2>
             <ul className={styles.cards}>
               {sectionIngredients.map((ingredient) => (
                 <IngredientCard
                   key={ingredient._id}
                   ingredient={ingredient}
                   count={counts[ingredient._id] ?? 0}
-                  onClick={onIngredientClick}
+                  onClick={handleIngredientClick}
                 />
               ))}
             </ul>
